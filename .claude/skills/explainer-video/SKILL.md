@@ -47,7 +47,7 @@ Google公式ノートブックに載っている名前: `Kore` `Puck` `Charon` `
 
 ## APIキー
 
-環境変数 `GEMINI_API_KEY` から読む。キーをチャットに貼ってもらったり、ファイルやコマンドに書いたりしない。Claude Codeのクラウド環境では、`request_credential`（host `generativelanguage.googleapis.com`、header `x-goog-api-key`）で保存してもらえば、環境変数がなくても動く。claude.aiなど、このホストに接続できない環境では本番の合成はできない。
+環境変数 `GEMINI_API_KEY` から読む。キーをチャットに貼ってもらったり、ファイルやコマンドに書いたりしない。Claude Codeのクラウド環境では、ユーザーにclaude.aiの環境設定の「Network secrets」で、host `generativelanguage.googleapis.com`、header `x-goog-api-key`、接頭辞なしで保存してもらえば、環境変数がなくても動く（`request_credential` の入力欄はこのヘッダーに対応していない）。claude.aiなど、このホストに接続できない環境では本番の合成はできない。
 
 ## 注意
 
