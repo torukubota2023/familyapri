@@ -62,6 +62,10 @@ description: 台本・記事・メモ・テーマから、Gemini 3.8 Flash TTS�
 
 ### 本人の声を使う
 
+Google AI Studioで登録済みの本人の声（期限は1年）があれば、それを優先する。話者の `voice` に声のID（`voice_…`）を書くだけでよい。IDと期限は `GET /v1beta/voices?type=replicated` で分かる。IDは台本にだけ書き、リポジトリに入れない。
+
+登録がない場合は次の方法を使う。
+
 本人の録音2本から「声の鍵」を作り、台本の話者に `"voice_file": "my.voicekey"`（台本からの相対パス）と書く。
 
 `python3 <このスキル>/scripts/clone_voice.py 声の見本.wav 同意の宣言.wav -o my.voicekey`
