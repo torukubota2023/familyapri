@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """本人の録音2本から、動画で使う「声の鍵」を作る（Gemini Voice Replication）。
 
-  clone_voice.py 声の見本.wav 同意の宣言.wav -o my.voicekey
+  clone_voice.py 声の見本.wav 同意の宣言.wav --store "本人の声"   Googleに登録（使うたびに期限が1年後へ延びる）
+  clone_voice.py 声の見本.wav 同意の宣言.wav -o my.voicekey     Googleに保存しない（鍵は7日で切れる）
 
-録音はGoogleに送信される。Google側には声を保存しない方式（store=false）を使う。
-見本が長いときは、音割れのない10〜15秒を自動で選ぶ。鍵には期限がある。
+どちらも録音はGoogleに送信される。
+見本が長いときは、音割れのない10〜15秒を自動で選ぶ。
 """
 import argparse, array, base64, io, math, os, shutil, subprocess, wave
 from pathlib import Path
@@ -77,6 +78,7 @@ def main():
     ap.add_argument("sample", type=Path, help="声の見本")
     ap.add_argument("consent", type=Path, help="同意の宣言（同じ人・同じ場所の録音）")
     ap.add_argument("-o", "--out", type=Path, default=Path("my.voicekey"))
+    ap.add_argument("--store", metavar="名前", help="この表示名でGoogleに登録し、声のIDを出す")
     ap.add_argument("--model", default=mv.MODEL)
     a = ap.parse_args()
     if not shutil.which("ffmpeg"):
@@ -85,10 +87,15 @@ def main():
     ps = phrases(consent)
     consent = cut(consent, ps[0][0], ps[-1][1])
     print(f"送信する長さ: 見本{len(sample) / RATE:.1f}秒 / 宣言{len(consent) / RATE:.1f}秒")
-    res = mv.call_api({"store": False, "voice": {
-        "model": a.model, "type": "replicated", "display_name": "narrator",
+    res = mv.call_api({"store": bool(a.store), "voice": {
+        "model": a.model, "type": "replicated", "display_name": a.store or "narrator",
         "replicated": {"source_audio": encode(sample), "consent_audio": encode(consent)},
     }}, mv.api_key(), mv.API.rsplit("/", 1)[0] + "/voices")
+    if a.store:
+        if not res.get("id"):
+            mv.die("声のIDが返りませんでした")
+        print(f"登録しました: {res['id']}（期限: {res.get('expire_time') or '記載なし'}）")
+        return
     if not res.get("key"):
         mv.die("声の鍵が返りませんでした")
     a.out.unlink(missing_ok=True)
