@@ -36,6 +36,12 @@ def load(path):
     speakers = doc.get("speakers") or {}
     if not speakers:
         die('speakers がありません（例: {"解説": {"voice": "Kore", "style": "..."}}）')
+    for who, sp in speakers.items():
+        if sp.get("voice_file"):  # clone_voice.py が作った「声の鍵」
+            try:
+                sp["voice"] = (path.parent / sp["voice_file"]).read_text(encoding="utf-8").strip()
+            except OSError as e:
+                die(f"話者「{who}」の声の鍵を読めません: {e}")
     first, lines = next(iter(speakers)), []
     if not doc.get("scenes"):
         die("scenes がありません")
@@ -53,7 +59,7 @@ def load(path):
             if who not in speakers:
                 die(f"{at}: 話者「{who}」が speakers にありません")
             if not speakers[who].get("voice"):
-                die(f"話者「{who}」に voice がありません")
+                die(f"話者「{who}」に voice か voice_file がありません")
             if not spoken(text):
                 die(f"{at}: text が空です")
             if len(text) > MAX_CHARS:
@@ -67,9 +73,18 @@ def load(path):
 
 
 # ---------- 音声 ----------
-def call_api(body, key):
+def api_key():
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if key:
+        return key
+    if os.environ.get("CLAUDE_CODE_REMOTE"):
+        return "injected-by-proxy"  # クラウド環境では保存済みの鍵をプロキシが差し込む
+    die("環境変数 GEMINI_API_KEY がありません（下見だけなら --preview）")
+
+
+def call_api(body, key, url=None):
     req = urllib.request.Request(
-        API, json.dumps(body).encode(),
+        url or API, json.dumps(body).encode(),
         {"Content-Type": "application/json", "x-goog-api-key": key})
     for n in range(5):
         try:
@@ -239,11 +254,7 @@ def main():
     if not shutil.which("ffmpeg"):
         die("ffmpeg が見つかりません")
     chrome = find_chrome()
-    key = os.environ.get("GEMINI_API_KEY", "")
-    if not key and not a.preview:
-        if not os.environ.get("CLAUDE_CODE_REMOTE"):
-            die("環境変数 GEMINI_API_KEY がありません（下見だけなら --preview）")
-        key = "injected-by-proxy"  # クラウド環境では保存済みの鍵をプロキシが差し込む
+    key = None if a.preview else api_key()
     out = a.out.resolve()
     work, cache = out / "work", out / "cache"
     work.mkdir(parents=True, exist_ok=True)
