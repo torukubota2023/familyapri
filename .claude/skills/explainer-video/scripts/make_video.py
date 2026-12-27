@@ -86,7 +86,8 @@ def call_api(body, key, url=None):
     req = urllib.request.Request(
         url or API, json.dumps(body).encode(),
         {"Content-Type": "application/json", "x-goog-api-key": key})
-    for n in range(5):
+    for n in range(8):
+        wait = min(2 ** (n + 1), 30)
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
                 return json.load(r)
@@ -94,12 +95,14 @@ def call_api(body, key, url=None):
             msg = f"HTTP {e.code}: {e.read().decode(errors='replace')[:600]}"
             if e.code != 429 and e.code < 500:
                 die(f"Gemini APIに拒否されました。{msg}")
+            if e.code == 429:  # 1分あたりの回数制限は、枠が空くまで待てば通る
+                wait = 20
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             msg = str(e)
-        if n < 4:
+        if n < 7:
             print(f"  再試行します（{msg[:120]}）", file=sys.stderr)
-            time.sleep(2 ** (n + 1))
-    die(f"Gemini APIに接続できません。{msg}")
+            time.sleep(wait)
+    die(f"Gemini APIの呼び出しに繰り返し失敗しました。時間をおいて再実行してください。{msg}")
 
 
 def extract_pcm(res):
