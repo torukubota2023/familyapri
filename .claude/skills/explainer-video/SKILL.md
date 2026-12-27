@@ -62,7 +62,7 @@ description: 台本・記事・メモ・テーマから、Gemini 3.8 Flash TTS�
 
 ### 本人の声を使う
 
-Google AI Studioで登録済みの本人の声（期限は1年）があれば、それを優先する。話者の `voice` に声のID（`voice_…`）を書くだけでよい。IDと期限は `GET /v1beta/voices?type=replicated` で分かる。IDは台本にだけ書き、リポジトリに入れない。
+Google AI Studioで登録済みの本人の声（期限は、合成に使うたびに1年後へ延びる）があれば、それを優先する。話者の `voice` に声のID（`voice_…`）を書くだけでよい。IDと期限は `GET /v1beta/voices?type=replicated` で分かる。IDは台本にだけ書き、リポジトリに入れない。
 
 登録がない場合は次の方法を使う。
 
