@@ -41,7 +41,12 @@ description: 台本・記事・メモ・テーマから、Gemini 3.8 Flash TTS�
 
 ## 声
 
-Google公式ノートブックに載っている名前: `Kore` `Puck` `Charon` `Aoede` `Fenrir` `Enceladus`（全30種。Google AI Studioで試聴できる）。好みが分かれるので、初回は数行だけ作って聴いてもらうとよい。
+標準は次の組み合わせ。指定がなければこれを使い、`style` は `assets/example.json` のものを写す。
+
+- **先生・専門家**: `Sadaltager`（温かい内科医の話し方。8種類を聴き比べて選ばれた声）
+- **聞き手**: `Aoede`
+
+ほかに動作を確認した男性の声: `Achird` `Algieba` `Umbriel` `Schedar` `Enceladus` `Iapetus` `Charon`。全30種はGoogle AI Studioで試聴できる。声を変えるときは、同じセリフを数種類で作って聴き比べてもらう（Claudeは音を聴けない）。
 
 速さと安さを優先するなら `--model gemini-3.8-flash-lite-tts`。声の質感が変わるので、1本の中では混ぜない。
 
